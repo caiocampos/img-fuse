@@ -8,7 +8,7 @@ use rand::prelude::*;
 use glob::{glob_with, GlobError};
 use image::image_dimensions;
 use tiny_skia::{Pixmap, Transform};
-use usvg::{Options as SvgOptions, Tree as SvgTree};
+use usvg::{FontdbResolver, Options as SvgOptions, Resolvers, Tree as SvgTree};
 
 use super::constant::img::OPT;
 
@@ -135,13 +135,16 @@ impl SVG {
 
     fn load(&self) -> Result<SvgTree, String> {
         let opt = SvgOptions::default();
+        let font_resolver = FontdbResolver::default();
+        let mut resolvers = Resolvers::default();
+        resolvers.font = &font_resolver;
         let res = match self {
-            SVG::Str(origin) => SvgTree::from_str(origin, &opt),
+            SVG::Str(origin) => SvgTree::from_str(origin, &opt, &resolvers),
             SVG::File(origin) => {
                 let svg_data = std::fs::read(&origin).unwrap();
-                SvgTree::from_data(&svg_data, &opt)
+                SvgTree::from_data(&svg_data, &opt, &resolvers)
             }
-            SVG::Data(origin) => SvgTree::from_data(origin, &opt),
+            SVG::Data(origin) => SvgTree::from_data(origin, &opt, &resolvers),
         };
         match res {
             Ok(tree) => Ok(tree),
